@@ -1,50 +1,163 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Assistente Mercado Livre</title>
+<title>Assistente ML | Central de Vendas</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f5f5f5;
-  color: #333;
-  margin: 0;
-  padding: 40px 20px;
-}
-main {
-  max-width: 750px;
-  margin: auto;
-  background: white;
-  padding: 35px;
-  border-radius: 12px;
-}
-h1 { color: #222; }
-h2 { margin-top: 30px; }
+:root{--bg:#f3f5f9;--panel:#fff;--ink:#172033;--muted:#687386;--line:#e5e9f0;--blue:#2563eb;--blue2:#1d4ed8;--green:#15803d;--orange:#b45309;--nav:#111827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif}
+header{background:var(--nav);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:19px;letter-spacing:.3px}.brand small{display:block;color:#aab5c7;font-size:11px;font-weight:600;letter-spacing:1.6px}
+.status{font-size:12px;color:#d1d5db;background:#263244;padding:7px 11px;border-radius:20px}
+.layout{max-width:1180px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:220px 1fr;gap:20px}
+nav,.panel,.stat,.tile{background:var(--panel);border:1px solid var(--line);border-radius:13px}
+nav{padding:12px;height:max-content;position:sticky;top:15px}
+nav button{width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:8px;color:#475569;cursor:pointer;font-weight:600;margin:2px 0}
+nav button.active,nav button:hover{background:#eff6ff;color:var(--blue)}
+main{min-width:0}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:2px 0 18px;flex-wrap:wrap}
+h1{font-size:25px;margin:0 0 4px}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 5px}
+p{margin:0;color:var(--muted)}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{padding:16px}.stat strong{display:block;font-size:25px;margin-top:5px}
+.panel{padding:19px;margin-bottom:16px}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{padding:16px}.tile p{font-size:13px;margin:4px 0 12px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:11px 12px;border:1px solid #cfd6e2;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:92px;resize:vertical}
+button,.btn{font:inherit;cursor:pointer}.primary,.secondary,.danger,.linkbtn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;padding:10px 14px;font-weight:700;text-decoration:none}
+.primary{background:var(--blue);color:#fff}.primary:hover{background:var(--blue2)}
+.secondary{background:#eef2f7;color:#263244}.danger{background:#fef2f2;color:#b91c1c}.linkbtn{background:#eaf2ff;color:#1d4ed8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.item{border-top:1px solid var(--line);padding:13px 0}.item:first-child{border-top:0}
+.tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:20px;background:#f1f5f9;color:#475569}
+.tag.ok{background:#dcfce7;color:#166534}.tag.wait{background:#fef3c7;color:#92400e}
+.hidden{display:none!important}.notice{padding:12px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;color:#1e40af;font-size:13px;margin-bottom:15px}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:9px}
+.preview{background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:15px;white-space:pre-wrap;min-height:90px}
+footer{text-align:center;color:#8a94a6;font-size:12px;padding:12px 18px 28px}
+@media(max-width:760px){.layout{grid-template-columns:1fr;margin-top:14px}nav{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}nav button{text-align:center;font-size:12px;padding:9px 5px}.grid{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:1fr}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}header{padding:15px}.layout{padding:0 12px}}
 </style>
 </head>
 <body>
+<header>
+  <div class="brand">ASSISTENTE ML <small>INTELIGÊNCIA COMERCIAL</small></div>
+  <div class="status">MVP operacional · dados salvos neste navegador</div>
+</header>
+<div class="layout">
+<nav>
+  <button class="active" data-page="dashboard">▦ Dashboard</button>
+  <button data-page="products">▣ Produtos</button>
+  <button data-page="campaign">✧ Criar campanha</button>
+  <button data-page="approvals">✓ Aprovações</button>
+  <button data-page="settings">⚙ Integrações</button>
+</nav>
 <main>
-<h1>Assistente Mercado Livre</h1>
+<section id="dashboard" class="page">
+  <div class="heading"><div><h1>Dashboard</h1><p>Central de produtos, campanhas e divulgação.</p></div><span class="tag wait">Integrações externas pendentes</span></div>
+  <div class="notice">Esta versão já permite cadastrar produtos, preparar campanhas, aprovar conteúdos e abrir o anúncio do Mercado Livre. A publicação no Instagram ainda é manual; a integração oficial será ativada depois da configuração segura das contas.</div>
+  <div class="grid">
+    <div class="stat"><span class="muted">Produtos cadastrados</span><strong id="countProducts">0</strong></div>
+    <div class="stat"><span class="muted">Campanhas criadas</span><strong id="countCampaigns">0</strong></div>
+    <div class="stat"><span class="muted">Aguardando aprovação</span><strong id="countPending">0</strong></div>
+  </div>
+  <div class="panel"><h2>Comece por aqui</h2><div class="tiles">
+    <div class="tile"><h3>Cadastrar produto</h3><p>Informe nome, preço, descrição e link do anúncio.</p><button class="primary" onclick="showPage('products')">Cadastrar</button></div>
+    <div class="tile"><h3>Criar campanha</h3><p>Gere uma legenda comercial para divulgar seu produto.</p><button class="primary" onclick="showPage('campaign')">Criar campanha</button></div>
+  </div></div>
+  <div class="panel"><h2>Últimas campanhas</h2><div id="recentCampaigns" class="empty">Nenhuma campanha criada ainda.</div></div>
+</section>
 
-<p>Projeto de integração com a API oficial do Mercado Livre, utilizando inteligência artificial para auxiliar na gestão comercial.</p>
+<section id="products" class="page hidden">
+  <div class="heading"><div><h1>Meus produtos</h1><p>Cadastre produtos e associe o link do anúncio.</p></div></div>
+  <div class="panel">
+    <h2>Novo produto</h2>
+    <form id="productForm">
+      <label for="pname">Nome do produto *</label><input id="pname" required maxlength="100" placeholder="Ex.: Kit 6 Energéticos Monster 473 ml">
+      <label for="pprice">Preço de venda (R$) *</label><input id="pprice" required type="number" min="0.01" step="0.01" placeholder="89,90">
+      <label for="plink">Link do anúncio no Mercado Livre *</label><input id="plink" required type="url" placeholder="https://produto.mercadolivre.com.br/...">
+      <label for="pdesc">Descrição resumida</label><textarea id="pdesc" maxlength="500" placeholder="Diferenciais, conteúdo do kit, características..."></textarea>
+      <div class="actions"><button class="primary" type="submit">Salvar produto</button><button class="secondary" type="reset">Limpar</button></div>
+    </form>
+  </div>
+  <div class="panel"><h2>Produtos cadastrados</h2><div id="productList" class="empty">Nenhum produto cadastrado.</div></div>
+</section>
 
-<h2>Objetivo</h2>
-<p>Desenvolver um assistente para apoiar vendedores na consulta e administração de suas operações comerciais.</p>
+<section id="campaign" class="page hidden">
+  <div class="heading"><div><h1>Criar campanha</h1><p>Prepare uma publicação para revisar antes de divulgar.</p></div></div>
+  <div class="panel">
+    <form id="campaignForm">
+      <label for="cproduct">Produto *</label><select id="cproduct" required><option value="">Selecione um produto</option></select>
+      <label for="ctype">Formato</label><select id="ctype"><option>Feed</option><option>Story</option><option>Reels</option></select>
+      <label for="cangle">Objetivo / chamada</label><input id="cangle" maxlength="120" placeholder="Ex.: Aproveite a oferta e confira os detalhes">
+      <label for="ctone">Estilo do texto</label><select id="ctone"><option value="direto">Direto e comercial</option><option value="beneficio">Foco nos benefícios</option><option value="oferta">Foco em oferta</option></select>
+      <div class="actions"><button class="primary" type="submit">Gerar conteúdo</button></div>
+    </form>
+  </div>
+  <div class="panel"><h2>Prévia da publicação</h2><div id="campaignPreview" class="preview">Selecione um produto e gere uma campanha. Revise preço, características e condições antes de publicar.</div><div class="actions" id="previewActions"></div></div>
+</section>
 
-<h2>Funcionalidades planejadas</h2>
-<ul>
-<li>Consulta de vendas e pedidos.</li>
-<li>Acompanhamento de anúncios e produtos.</li>
-<li>Consulta de preços e estoque.</li>
-<li>Acompanhamento de envios.</li>
-<li>Análise de indicadores e desempenho comercial.</li>
-</ul>
+<section id="approvals" class="page hidden">
+  <div class="heading"><div><h1>Central de aprovação</h1><p>Revise, aprove ou exclua os conteúdos preparados.</p></div></div>
+  <div class="panel"><div id="approvalList" class="empty">Nenhuma campanha criada ainda.</div></div>
+</section>
 
-<h2>Status do projeto</h2>
-<p>Em desenvolvimento. A integração com a API do Mercado Livre e as funcionalidades descritas estão em fase de implementação.</p>
-
+<section id="settings" class="page hidden">
+  <div class="heading"><div><h1>Integrações</h1><p>Conexões oficiais necessárias para automação completa.</p></div></div>
+  <div class="panel">
+    <div class="row"><div><h3>Mercado Livre</h3><p class="muted">Importação e gestão de anúncios via OAuth/API oficial.</p></div><span class="tag wait">Pendente</span></div>
+    <p class="muted" style="margin-top:10px">A conexão exige aplicação de desenvolvedor, URL de retorno, Client ID e fluxo OAuth no backend. Não coloque Client Secret ou tokens neste HTML.</p>
+  </div>
+  <div class="panel">
+    <div class="row"><div><h3>Instagram / Meta</h3><p class="muted">Publicação via API oficial em conta profissional elegível.</p></div><span class="tag wait">Pendente</span></div>
+    <p class="muted" style="margin-top:10px">A publicação automática exige app Meta, permissões aprovadas, conta profissional vinculada e backend seguro. Por enquanto, o assistente prepara o conteúdo para publicação manual.</p>
+  </div>
+  <div class="panel">
+    <h3>Segurança e armazenamento</h3>
+    <p class="muted">Os dados desta versão ficam no armazenamento local deste navegador. Não são sincronizados entre dispositivos nem enviados para um servidor. Não cadastre senhas, tokens ou chaves secretas aqui.</p>
+  </div>
+</section>
 </main>
+</div>
+<footer>Assistente ML · Primeira versão operacional · Faça backup dos dados antes de trocar de navegador ou dispositivo.</footer>
+<script>
+const KEY_PRODUCTS='assistenteML_products_v1', KEY_CAMPAIGNS='assistenteML_campaigns_v1';
+let products=load(KEY_PRODUCTS,[]), campaigns=load(KEY_CAMPAIGNS,[]), currentCampaignId=null;
+function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}}
+function save(){localStorage.setItem(KEY_PRODUCTS,JSON.stringify(products));localStorage.setItem(KEY_CAMPAIGNS,JSON.stringify(campaigns));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(v){return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='campaign')fillProductSelect();if(id==='approvals')renderApprovals();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.getElementById('productForm').addEventListener('submit',e=>{
+ e.preventDefault();const name=document.getElementById('pname').value.trim(),price=Number(document.getElementById('pprice').value),url=document.getElementById('plink').value.trim(),desc=document.getElementById('pdesc').value.trim();
+ if(!name||!price||!url){alert('Preencha nome, preço e link do anúncio.');return}
+ try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw 0}catch(_){alert('Informe um link válido começando com https://');return}
+ products.unshift({id:Date.now().toString(),name,price,url,desc,created:new Date().toISOString()});save();e.target.reset();alert('Produto salvo neste navegador.');showPage('products');
+});
+function fillProductSelect(){const s=document.getElementById('cproduct'),old=s.value;s.innerHTML='<option value="">Selecione um produto</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${money(p.price)}</option>`).join('');if(products.some(p=>p.id===old))s.value=old}
+function makeCaption(p,type,angle,tone){
+ const opening=angle||'Confira essa oportunidade!';
+ let benefit=tone==='beneficio'?(p.desc?`\\n\\nDestaques: ${p.desc}`:'\\n\\nConfira os detalhes do produto no anúncio.') : tone==='oferta'?'\\n\\nConsulte o preço e as condições atualizadas diretamente no anúncio.':'\\n\\nAcesse o anúncio para conferir todos os detalhes.';
+ return `${opening}\\n\\n${p.name}\\nPreço informado: ${money(p.price)}${benefit}\\n\\nCompre com segurança pelo Mercado Livre:\\n${p.url}\\n\\n#MercadoLivre #Ofertas #ComprasOnline`;
+}
+document.getElementById('campaignForm').addEventListener('submit',e=>{
+ e.preventDefault();const p=products.find(x=>x.id===document.getElementById('cproduct').value);if(!p){alert('Cadastre e selecione um produto primeiro.');return}
+ const c={id:Date.now().toString(),productId:p.id,productName:p.name,type:document.getElementById('ctype').value,caption:makeCaption(p,document.getElementById('ctype').value,document.getElementById('cangle').value.trim(),document.getElementById('ctone').value),status:'Aguardando aprovação',created:new Date().toISOString(),url:p.url};
+ campaigns.unshift(c);currentCampaignId=c.id;save();showPreview(c);alert('Campanha preparada. Revise o conteúdo e aprove quando estiver pronto.');
+});
+function showPreview(c){document.getElementById('campaignPreview').textContent=c.caption;document.getElementById('previewActions').innerHTML=`<button class="secondary" onclick="copyCampaign('${c.id}')">Copiar legenda</button><button class="primary" onclick="approveCampaign('${c.id}')">Aprovar conteúdo</button><a class="linkbtn" href="${esc(c.url)}" target="_blank" rel="noopener">Abrir anúncio</a>`}
+function copyCampaign(id){const c=campaigns.find(x=>x.id===id);if(!c)return;navigator.clipboard.writeText(c.caption).then(()=>alert('Legenda copiada.')).catch(()=>alert('Não foi possível copiar automaticamente. Selecione e copie o texto da prévia.'))}
+function approveCampaign(id){const c=campaigns.find(x=>x.id===id);if(!c)return;c.status='Aprovada';save();showPreview(c);alert('Conteúdo aprovado. Para publicar, copie a legenda e use o Instagram.')}
+function deleteProduct(id){if(!confirm('Excluir este produto?'))return;products=products.filter(p=>p.id!==id);save()}
+function deleteCampaign(id){if(!confirm('Excluir esta campanha?'))return;campaigns=campaigns.filter(c=>c.id!==id);save();renderApprovals()}
+function renderProducts(){const el=document.getElementById('productList');if(!products.length){el.className='empty';el.textContent='Nenhum produto cadastrado.';return}el.className='';el.innerHTML=products.map(p=>`<div class="item"><div class="row"><div><strong>${esc(p.name)}</strong><div class="muted">${money(p.price)} · ${esc(p.desc||'Sem descrição')}</div><a href="${esc(p.url)}" target="_blank" rel="noopener">Abrir anúncio no Mercado Livre</a></div><button class="danger" onclick="deleteProduct('${p.id}')">Excluir</button></div></div>`).join('')}
+function renderApprovals(){const el=document.getElementById('approvalList');if(!campaigns.length){el.className='empty';el.textContent='Nenhuma campanha criada ainda.';return}el.className='';el.innerHTML=campaigns.map(c=>`<div class="item"><div class="row"><div><strong>${esc(c.productName)}</strong><div class="muted">${esc(c.type)} · ${new Date(c.created).toLocaleString('pt-BR')}</div></div><span class="tag ${c.status==='Aprovada'?'ok':'wait'}">${esc(c.status)}</span></div><p style="white-space:pre-wrap;margin-top:9px">${esc(c.caption)}</p><div class="actions"><button class="secondary" onclick="copyCampaign('${c.id}')">Copiar legenda</button>${c.status!=='Aprovada'?`<button class="primary" onclick="approveCampaign('${c.id}')">Aprovar</button>`:''}<a class="linkbtn" href="${esc(c.url)}" target="_blank" rel="noopener">Abrir anúncio</a><button class="danger" onclick="deleteCampaign('${c.id}')">Excluir</button></div></div>`).join('')}
+function renderRecent(){const el=document.getElementById('recentCampaigns');if(!campaigns.length){el.className='empty';el.textContent='Nenhuma campanha criada ainda.';return}el.className='';el.innerHTML=campaigns.slice(0,3).map(c=>`<div class="item row"><div><strong>${esc(c.productName)}</strong><div class="muted">${esc(c.type)}</div></div><span class="tag ${c.status==='Aprovada'?'ok':'wait'}">${esc(c.status)}</span></div>`).join('')}
+function render(){document.getElementById('countProducts').textContent=products.length;document.getElementById('countCampaigns').textContent=campaigns.length;document.getElementById('countPending').textContent=campaigns.filter(c=>c.status!=='Aprovada').length;renderProducts();renderApprovals();renderRecent();fillProductSelect()}
+render();
+</script>
 </body>
 </html>
