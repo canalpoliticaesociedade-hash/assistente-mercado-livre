@@ -91,7 +91,7 @@ footer{text-align:center;color:#8a94a6;font-size:12px;padding:12px 18px 28px}
     <form id="campaignForm">
       <label for="cproduct">Produto *</label><select id="cproduct" required><option value="">Selecione um produto</option></select>
       <label for="ctype">Formato</label><select id="ctype"><option>Feed</option><option>Story</option><option>Reels</option></select>
-      <label for="cangle">Objetivo / chamada</label><input id="cangle" maxlength="120" placeholder="Ex.: Aproveite a oferta e confira os detalhes">
+      <label for="cangle">Objetivo / chamada (opcional)</label><input id="cangle" maxlength="120" placeholder="Ex.: Aproveite a oferta e confira os detalhes">
       <label for="ctone">Estilo do texto</label><select id="ctone"><option value="direto">Direto e comercial</option><option value="beneficio">Foco nos benefícios</option><option value="oferta">Foco em oferta</option></select>
       <div class="actions"><button class="primary" type="submit">Gerar conteúdo</button></div>
     </form>
@@ -125,38 +125,149 @@ footer{text-align:center;color:#8a94a6;font-size:12px;padding:12px 18px 28px}
 <script>
 const KEY_PRODUCTS='assistenteML_products_v1', KEY_CAMPAIGNS='assistenteML_campaigns_v1';
 let products=load(KEY_PRODUCTS,[]), campaigns=load(KEY_CAMPAIGNS,[]), currentCampaignId=null;
-function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}}
-function save(){localStorage.setItem(KEY_PRODUCTS,JSON.stringify(products));localStorage.setItem(KEY_CAMPAIGNS,JSON.stringify(campaigns));render()}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function money(v){return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
-function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='campaign')fillProductSelect();if(id==='approvals')renderApprovals();window.scrollTo({top:0,behavior:'smooth'})}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-document.getElementById('productForm').addEventListener('submit',e=>{
- e.preventDefault();const name=document.getElementById('pname').value.trim(),price=Number(document.getElementById('pprice').value),url=document.getElementById('plink').value.trim(),desc=document.getElementById('pdesc').value.trim();
- if(!name||!price||!url){alert('Preencha nome, preço e link do anúncio.');return}
- try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw 0}catch(_){alert('Informe um link válido começando com https://');return}
- products.unshift({id:Date.now().toString(),name,price,url,desc,created:new Date().toISOString()});save();e.target.reset();alert('Produto salvo neste navegador.');showPage('products');
-});
-function fillProductSelect(){const s=document.getElementById('cproduct'),old=s.value;s.innerHTML='<option value="">Selecione um produto</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${money(p.price)}</option>`).join('');if(products.some(p=>p.id===old))s.value=old}
-function makeCaption(p,type,angle,tone){
- const opening=angle||'Confira essa oportunidade!';
- let benefit=tone==='beneficio'?(p.desc?`\\n\\nDestaques: ${p.desc}`:'\\n\\nConfira os detalhes do produto no anúncio.') : tone==='oferta'?'\\n\\nConsulte o preço e as condições atualizadas diretamente no anúncio.':'\\n\\nAcesse o anúncio para conferir todos os detalhes.';
- return `${opening}\\n\\n${p.name}\\nPreço informado: ${money(p.price)}${benefit}\\n\\nCompre com segurança pelo Mercado Livre:\\n${p.url}\\n\\n#MercadoLivre #Ofertas #ComprasOnline`;
+
+function load(key,fallback){
+  try{return JSON.parse(localStorage.getItem(key))||fallback}
+  catch(e){return fallback}
 }
-document.getElementById('campaignForm').addEventListener('submit',e=>{
- e.preventDefault();const p=products.find(x=>x.id===document.getElementById('cproduct').value);if(!p){alert('Cadastre e selecione um produto primeiro.');return}
- const c={id:Date.now().toString(),productId:p.id,productName:p.name,type:document.getElementById('ctype').value,caption:makeCaption(p,document.getElementById('ctype').value,document.getElementById('cangle').value.trim(),document.getElementById('ctone').value),status:'Aguardando aprovação',created:new Date().toISOString(),url:p.url};
- campaigns.unshift(c);currentCampaignId=c.id;save();showPreview(c);alert('Campanha preparada. Revise o conteúdo e aprove quando estiver pronto.');
+function save(){
+  localStorage.setItem(KEY_PRODUCTS,JSON.stringify(products));
+  localStorage.setItem(KEY_CAMPAIGNS,JSON.stringify(campaigns));
+  render();
+}
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function money(v){
+  return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==id));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
+  if(id==='campaign')fillProductSelect();
+  if(id==='approvals')renderApprovals();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+
+document.getElementById('productForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=document.getElementById('pname').value.trim();
+  const price=Number(document.getElementById('pprice').value);
+  const url=document.getElementById('plink').value.trim();
+  const desc=document.getElementById('pdesc').value.trim();
+  if(!name||!price||!url){alert('Preencha nome, preço e link do anúncio.');return}
+  try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw 0}
+  catch(_){alert('Informe um link válido começando com https://');return}
+  products.unshift({id:Date.now().toString(),name,price,url,desc,created:new Date().toISOString()});
+  save();e.target.reset();alert('Produto salvo neste navegador.');showPage('products');
 });
-function showPreview(c){document.getElementById('campaignPreview').textContent=c.caption;document.getElementById('previewActions').innerHTML=`<button class="secondary" onclick="copyCampaign('${c.id}')">Copiar legenda</button><button class="primary" onclick="approveCampaign('${c.id}')">Aprovar conteúdo</button><a class="linkbtn" href="${esc(c.url)}" target="_blank" rel="noopener">Abrir anúncio</a>`}
-function copyCampaign(id){const c=campaigns.find(x=>x.id===id);if(!c)return;navigator.clipboard.writeText(c.caption).then(()=>alert('Legenda copiada.')).catch(()=>alert('Não foi possível copiar automaticamente. Selecione e copie o texto da prévia.'))}
-function approveCampaign(id){const c=campaigns.find(x=>x.id===id);if(!c)return;c.status='Aprovada';save();showPreview(c);alert('Conteúdo aprovado. Para publicar, copie a legenda e use o Instagram.')}
-function deleteProduct(id){if(!confirm('Excluir este produto?'))return;products=products.filter(p=>p.id!==id);save()}
-function deleteCampaign(id){if(!confirm('Excluir esta campanha?'))return;campaigns=campaigns.filter(c=>c.id!==id);save();renderApprovals()}
-function renderProducts(){const el=document.getElementById('productList');if(!products.length){el.className='empty';el.textContent='Nenhum produto cadastrado.';return}el.className='';el.innerHTML=products.map(p=>`<div class="item"><div class="row"><div><strong>${esc(p.name)}</strong><div class="muted">${money(p.price)} · ${esc(p.desc||'Sem descrição')}</div><a href="${esc(p.url)}" target="_blank" rel="noopener">Abrir anúncio no Mercado Livre</a></div><button class="danger" onclick="deleteProduct('${p.id}')">Excluir</button></div></div>`).join('')}
-function renderApprovals(){const el=document.getElementById('approvalList');if(!campaigns.length){el.className='empty';el.textContent='Nenhuma campanha criada ainda.';return}el.className='';el.innerHTML=campaigns.map(c=>`<div class="item"><div class="row"><div><strong>${esc(c.productName)}</strong><div class="muted">${esc(c.type)} · ${new Date(c.created).toLocaleString('pt-BR')}</div></div><span class="tag ${c.status==='Aprovada'?'ok':'wait'}">${esc(c.status)}</span></div><p style="white-space:pre-wrap;margin-top:9px">${esc(c.caption)}</p><div class="actions"><button class="secondary" onclick="copyCampaign('${c.id}')">Copiar legenda</button>${c.status!=='Aprovada'?`<button class="primary" onclick="approveCampaign('${c.id}')">Aprovar</button>`:''}<a class="linkbtn" href="${esc(c.url)}" target="_blank" rel="noopener">Abrir anúncio</a><button class="danger" onclick="deleteCampaign('${c.id}')">Excluir</button></div></div>`).join('')}
-function renderRecent(){const el=document.getElementById('recentCampaigns');if(!campaigns.length){el.className='empty';el.textContent='Nenhuma campanha criada ainda.';return}el.className='';el.innerHTML=campaigns.slice(0,3).map(c=>`<div class="item row"><div><strong>${esc(c.productName)}</strong><div class="muted">${esc(c.type)}</div></div><span class="tag ${c.status==='Aprovada'?'ok':'wait'}">${esc(c.status)}</span></div>`).join('')}
-function render(){document.getElementById('countProducts').textContent=products.length;document.getElementById('countCampaigns').textContent=campaigns.length;document.getElementById('countPending').textContent=campaigns.filter(c=>c.status!=='Aprovada').length;renderProducts();renderApprovals();renderRecent();fillProductSelect()}
+
+function fillProductSelect(){
+  const s=document.getElementById('cproduct'),old=s.value;
+  s.innerHTML='<option value="">Selecione um produto</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${money(p.price)}</option>`).join('');
+  if(products.some(p=>p.id===old))s.value=old;
+}
+
+/* Geração de legenda corrigida: usa quebras de linha reais e os dados cadastrados. */
+function makeCaption(p,type,angle,tone){
+  const custom=String(angle||'').trim();
+  const validCustom=custom && !/escolha uma chamada|incentivar a compra/i.test(custom);
+
+  const openings={
+    direto:'⚡ Variedade de Monster em um único kit!',
+    beneficio:'🥤 Três versões para você experimentar e aproveitar!',
+    oferta:`🔥 Seu kit Monster por ${money(p.price)}!`
+  };
+  const opening=validCustom?custom:(openings[tone]||openings.direto);
+
+  const benefits={
+    direto:'Um pack com seis latas e três versões diferentes.',
+    beneficio:'Uma combinação prática para quem gosta de variar entre versões.',
+    oferta:'Confira o anúncio para consultar disponibilidade, preço e condições atualizadas.'
+  };
+
+  const formatCalls={
+    Feed:'Confira os detalhes e garanta o seu pelo Mercado Livre.',
+    Story:'Gostou da combinação? Toque no link do anúncio e confira!',
+    Reels:'Seis latas, três versões: confira o kit completo!'
+  };
+
+  const description=String(p.desc||'').trim();
+  const descriptionBlock=description?`\n\nO QUE VEM NO KIT:\n${description}`:'';
+  const priceLine=`\n\n💰 Preço informado: ${money(p.price)}`;
+
+  return `${opening}\n\n${p.name}\n${benefits[tone]||benefits.direto}${descriptionBlock}${priceLine}\n\n${formatCalls[type]||formatCalls.Feed}\n\n🛒 Compre pelo Mercado Livre:\n${p.url}\n\n#MonsterEnergy #Monster #Energeticos #MercadoLivre #Ofertas`;
+}
+
+document.getElementById('campaignForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const p=products.find(x=>x.id===document.getElementById('cproduct').value);
+  if(!p){alert('Cadastre e selecione um produto primeiro.');return}
+  const type=document.getElementById('ctype').value;
+  const angle=document.getElementById('cangle').value.trim();
+  const tone=document.getElementById('ctone').value;
+  const c={
+    id:Date.now().toString(),
+    productId:p.id,
+    productName:p.name,
+    type,
+    caption:makeCaption(p,type,angle,tone),
+    status:'Aguardando aprovação',
+    created:new Date().toISOString(),
+    url:p.url
+  };
+  campaigns.unshift(c);
+  currentCampaignId=c.id;
+  save();showPreview(c);
+  alert('Campanha preparada. Revise o conteúdo e aprove quando estiver pronto.');
+});
+
+function showPreview(c){
+  document.getElementById('campaignPreview').textContent=c.caption;
+  document.getElementById('previewActions').innerHTML=`<button class="secondary" onclick="copyCampaign('${c.id}')">Copiar legenda</button><button class="primary" onclick="approveCampaign('${c.id}')">Aprovar conteúdo</button><a class="linkbtn" href="${esc(c.url)}" target="_blank" rel="noopener">Abrir anúncio</a>`;
+}
+function copyCampaign(id){
+  const c=campaigns.find(x=>x.id===id);if(!c)return;
+  navigator.clipboard.writeText(c.caption).then(()=>alert('Legenda copiada.')).catch(()=>alert('Não foi possível copiar automaticamente. Selecione e copie o texto da prévia.'));
+}
+function approveCampaign(id){
+  const c=campaigns.find(x=>x.id===id);if(!c)return;
+  c.status='Aprovada';save();showPreview(c);
+  alert('Conteúdo aprovado. Para publicar, copie a legenda e use o Instagram.');
+}
+function deleteProduct(id){
+  if(!confirm('Excluir este produto?'))return;
+  products=products.filter(p=>p.id!==id);save();
+}
+function deleteCampaign(id){
+  if(!confirm('Excluir esta campanha?'))return;
+  campaigns=campaigns.filter(c=>c.id!==id);save();renderApprovals();
+}
+function renderProducts(){
+  const el=document.getElementById('productList');
+  if(!products.length){el.className='empty';el.textContent='Nenhum produto cadastrado.';return}
+  el.className='';
+  el.innerHTML=products.map(p=>`<div class="item"><div class="row"><div><strong>${esc(p.name)}</strong><div class="muted">${money(p.price)} · ${esc(p.desc||'Sem descrição')}</div><a href="${esc(p.url)}" target="_blank" rel="noopener">Abrir anúncio no Mercado Livre</a></div><button class="danger" onclick="deleteProduct('${p.id}')">Excluir</button></div></div>`).join('');
+}
+function renderApprovals(){
+  const el=document.getElementById('approvalList');
+  if(!campaigns.length){el.className='empty';el.textContent='Nenhuma campanha criada ainda.';return}
+  el.className='';
+  el.innerHTML=campaigns.map(c=>`<div class="item"><div class="row"><div><strong>${esc(c.productName)}</strong><div class="muted">${esc(c.type)} · ${new Date(c.created).toLocaleString('pt-BR')}</div></div><span class="tag ${c.status==='Aprovada'?'ok':'wait'}">${esc(c.status)}</span></div><p style="white-space:pre-wrap;margin-top:9px">${esc(c.caption)}</p><div class="actions"><button class="secondary" onclick="copyCampaign('${c.id}')">Copiar legenda</button>${c.status!=='Aprovada'?`<button class="primary" onclick="approveCampaign('${c.id}')">Aprovar</button>`:''}<a class="linkbtn" href="${esc(c.url)}" target="_blank" rel="noopener">Abrir anúncio</a><button class="danger" onclick="deleteCampaign('${c.id}')">Excluir</button></div></div>`).join('');
+}
+function renderRecent(){
+  const el=document.getElementById('recentCampaigns');
+  if(!campaigns.length){el.className='empty';el.textContent='Nenhuma campanha criada ainda.';return}
+  el.className='';
+  el.innerHTML=campaigns.slice(0,3).map(c=>`<div class="item row"><div><strong>${esc(c.productName)}</strong><div class="muted">${esc(c.type)}</div></div><span class="tag ${c.status==='Aprovada'?'ok':'wait'}">${esc(c.status)}</span></div>`).join('');
+}
+function render(){
+  document.getElementById('countProducts').textContent=products.length;
+  document.getElementById('countCampaigns').textContent=campaigns.length;
+  document.getElementById('countPending').textContent=campaigns.filter(c=>c.status!=='Aprovada').length;
+  renderProducts();renderApprovals();renderRecent();fillProductSelect();
+}
 render();
 </script>
 </body>
